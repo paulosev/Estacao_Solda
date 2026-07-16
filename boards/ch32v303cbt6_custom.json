@@ -1,0 +1,37 @@
+{
+  "build": {
+    "core": "openwch",
+    "mcu": "ch32v303cbt6",
+    "series": "ch32v30x",
+    "chip": "CH32V30x_D8",
+    "spl_series": "ch32v30x",
+    "ldscript_name": "Link_D8.ld",
+    "clock_source": "hsi+pll",
+    "f_cpu": "144000000L",
+    "hwids": [
+      ["0x1209", "0x0001"]
+    ],
+    "march": "rv32imafcxw",
+    "mabi": "ilp32f",
+    "variant": "CH32V30x/CH32V303CBT6",
+    "arduino": {
+      "openwch": {
+        "variant_h": "variant_CH32V303CBT6.h",
+        "variant": "CH32V30x/CH32V303CBT6"
+      }
+    }
+  },
+  "debug": {
+    "openocd_target": "wch-riscv"
+  },
+  "frameworks": ["arduino"],
+  "name": "CH32V303CBT6 (custom board)",
+  "upload": {
+    "maximum_size": 126976,
+    "maximum_ram_size": 32768,
+    "protocol": "isp",
+    "protocols": ["isp"]
+  },
+  "url": "https://github.com/openwch/arduino_core_ch32",
+  "vendor": "WCH"
+}

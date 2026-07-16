@@ -10,7 +10,8 @@
  * ============================================================
  */
 
-U8G2_SSD1306_128X64_NONAME_1_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+ // Construtor para SSD1306 128x64 via I2C hardware, sem reset por pino (U8G2_R0 = sem rotação)
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
 
 
 /*
@@ -20,10 +21,15 @@ U8G2_SSD1306_128X64_NONAME_1_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
  */
 void hal_display_init()
 {
-    Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-    Wire.setClock(400000); // 400kHz (rápido e estável)
+    DBG_PRINTLN("[hal_display] init: I2C + U8g2");
+
+    Wire.begin();
+    Wire.setSDA(PIN_I2C_SDA);
+    Wire.setSCL(PIN_I2C_SCL);
 
     u8g2.begin();
+
+    DBG_PRINTLN("[hal_display] init concluido");
 }
 
 
@@ -97,8 +103,6 @@ void hal_display_draw_line(int x1, int y1, int x2, int y2)
     u8g2.drawLine(x1, y1, x2, y2);
 }
 
-// Estes precisam ser adicionados ao hal_display.cpp
-
 void hal_display_draw_hline(int x, int y, int w) {
     u8g2.drawHLine(x, y, w);
 }
@@ -121,7 +125,7 @@ void hal_display_set_font_scale(int s)
     switch(s) {
         case 1: u8g2.setFont(u8g2_font_6x10_tf);        break;
         case 4: u8g2.setFont(u8g2_font_profont22_tf);   break;
-        case 8: u8g2.setFont(u8g2_font_logisoso38_tn);  break;  // antes era logisoso42_tf
+        case 8: u8g2.setFont(u8g2_font_logisoso38_tn);  break;
         default: u8g2.setFont(u8g2_font_6x10_tf);       break;
     }
 }

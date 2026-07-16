@@ -7,7 +7,6 @@
 // ============================================================
 static volatile int  accumulated = 0;
 static volatile uint8_t last_state = 0;    // estado anterior (CLK:bit1, DT:bit0)
-static volatile bool btn_pressed = false;
 
 // Tabela de transição válida para encoder quadrature
 // Cada entrada representa o incremento (+1, -1 ou 0) para uma transição
@@ -52,38 +51,27 @@ static void isr_encoder()
 }
 
 // ============================================================
-// ISR — BOTÃO (dispara na borda de descida)
-// ============================================================
-static void isr_button()
-{
-    btn_pressed = true;
-}
-
-// ============================================================
 // INIT
 // ============================================================
 void hal_encoder_init()
 {
-    pinMode(PIN_ENC_CLK, INPUT);
-    pinMode(PIN_ENC_DT,  INPUT);
-    pinMode(PIN_ENC_SW,  INPUT);
-
-    // Lê estado inicial
+    // Lê estado inicial (attachInterrupt já configura os pinos como entrada com pull-up)
     uint8_t clk = digitalRead(PIN_ENC_CLK);
     uint8_t dt  = digitalRead(PIN_ENC_DT);
     last_state = (clk << 1) | dt;
 
     // Interrupções em AMBOS os pinos, em QUALQUER borda
-    attachInterrupt(digitalPinToInterrupt(PIN_ENC_CLK), isr_encoder, CHANGE);
-    attachInterrupt(digitalPinToInterrupt(PIN_ENC_DT),  isr_encoder, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENC_CLK), GPIO_Mode_IPU, isr_encoder, EXTI_Mode_Interrupt, EXTI_Trigger_Rising_Falling);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENC_DT),  GPIO_Mode_IPU, isr_encoder, EXTI_Mode_Interrupt, EXTI_Trigger_Rising_Falling);
 
-    // Botão na borda de descida
-    attachInterrupt(digitalPinToInterrupt(PIN_ENC_SW), isr_button, FALLING);
-}
+    // Botão: lido por polling em hal_encoder_button_is_pressed(), sem
+    // necessidade de interrupção. O attachInterrupt do encoder acima
+    // configura CLK/DT como entrada com pull-up como efeito colateral;
+    // aqui fazemos isso explicitamente para o pino do botão.
+    pinMode(PIN_ENC_SW, INPUT_PULLUP);
 
-void hal_encoder_update()
-{
-    // Não utilizada
+    DBG_PRINT("[hal_encoder] init concluido, estado inicial CLK/DT = ");
+    DBG_PRINTLN(last_state, BIN);
 }
 
 int hal_encoder_get_delta()
@@ -93,15 +81,6 @@ int hal_encoder_get_delta()
     accumulated = 0;
     interrupts();
     return d;
-}
-
-bool hal_encoder_pressed()
-{
-    noInterrupts();
-    bool p = btn_pressed;
-    btn_pressed = false;
-    interrupts();
-    return p;
 }
 
 bool hal_encoder_button_is_pressed()

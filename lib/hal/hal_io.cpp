@@ -6,6 +6,8 @@
  */
 void hal_io_init()
 {
+    DBG_PRINTLN("[hal_io] init: configurando GPIO/ADC/PWM");
+
     pinMode(PIN_TRIAC,   OUTPUT);
     digitalWrite(PIN_TRIAC, LOW);   // garantia: TRIAC desligado no boot
 
@@ -19,12 +21,15 @@ void hal_io_init()
     analogReadResolution(12);
 
     // PWM do fan em alta frequência (evita ruído audível)
-    // STM32: analogWriteFrequency disponível via STM32duino
-    // CH32V: verificar suporte do core
+    // Suportado pelo core Arduino do CH32V303 (framework-arduino-openwch-ch32)
     analogWriteFrequency(25000);
 
     // PWM também em 12 bits para máxima resolução
     analogWriteResolution(12);
+
+    DBG_PRINT("[hal_io] chave magnetica no boot: ");
+    DBG_PRINTLN(hal_chave_ligada() ? "LIGADA (pistola no suporte)" : "DESLIGADA (pistola em uso)");
+    DBG_PRINTLN("[hal_io] init concluido");
 }
 
 /*
@@ -64,11 +69,12 @@ uint16_t hal_adc_ntc()
 }
 
 /*
- * Chave magnética:
- * LOW  = pistola encaixada no suporte → sistema ligado
- * HIGH = pistola em uso → desligado (segurança)
+ * Chave magnética (SW-T):
+ * LOW  = pistola encaixada no suporte  → controle_temp.cpp desliga a
+ *        resistência (standby); fan segue até <TEMP_MIN_FAN_STOP.
+ * HIGH = pistola em uso                → aquece até o setpoint.
  *
- * Lógica invertida pois usa pull-up interno.
+ * Lógica invertida pois usa pull-up (interno + R4 externo de 10k).
  */
 bool hal_chave_ligada()
 {

@@ -34,8 +34,7 @@ void hal_display_draw_pixel(int x, int y);
 // Desenho de linha (Bresenham)
 void hal_display_draw_line(int x1, int y1, int x2, int y2);
 
-// Estes precisam ser adicionados ao hal_display.cpp
-
+// Desenho de formas (linhas, retângulos, glifos avulsos)
 void hal_display_draw_hline(int x, int y, int w);
 void hal_display_draw_vline(int x, int y, int h);
 void hal_display_fill_rect(int x, int y, int w, int h);
